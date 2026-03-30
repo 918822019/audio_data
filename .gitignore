@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.Python
+env/
+venv/
+.venv/
+.mypy_cache/
+.vscode/
+downloads/
+config/state.json
+config/cookies.txt

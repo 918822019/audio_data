@@ -1,0 +1,17 @@
+{
+  "url": "https://www.bilibili.com/video/av1056192038",
+  "state_path": "config/state.json",
+  "cookies_txt": "config/cookies.txt",
+  "cookies": [],
+  "out_dir": "downloads",
+  "headless": false,
+  "screenshot": true,
+  "monitor": true,
+  "save_events": true,
+  "trace": false,
+  "button_selector": "/html/body/div[2]/div[2]/div[1]/div[3]/div[1]/div/div[4]/div/span/div",
+  "selector_type": "xpath",
+  "headers": {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+  }
+}
