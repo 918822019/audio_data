@@ -9,6 +9,7 @@ Playwright 示例：带 headers/cookies 访问 URL 并点击指定按钮。
 """
 
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
+import argparse
 import logging
 import json
 import os
@@ -19,12 +20,42 @@ import shutil
 
 # 从 data.py 导入伪装与延迟工具
 from audio_data.data import random_user_agent, random_delay, pick_proxy
+from audio_data.paths import (
+    DEFAULT_CONFIG_FILE,
+    DEFAULT_COOKIES_FILE,
+    DEFAULT_DOWNLOADS_DIR,
+    DEFAULT_STORAGE_STATE_FILE,
+    ensure_directory,
+)
+from audio_data.project_config import (
+    get_config_section,
+    load_project_config,
+    resolve_configured_path,
+)
 
 logging.basicConfig(level=logging.INFO)
 
 
-def _ensure_file_logger(out_dir="downloads"):
+CLICK_CONFIG_HELP = """config.json 的 click 段支持字段：
+    url               目标页面 URL
+    button_selector   要点击的按钮选择器
+    selector_type     选择器类型，支持 css 或 xpath
+    state_path        Playwright storage state 文件路径
+    cookies_txt       Netscape cookies 文件路径
+    out_dir           输出目录，日志/截图/结果都会写到这里
+    headless          是否无头运行
+    screenshot        是否保存截图
+    monitor           是否记录页面事件
+    save_events       是否将事件落盘为 JSON
+    trace             是否导出 Playwright trace
+    headers           额外请求头
+    cookies           额外 cookies 列表
+"""
+
+
+def _ensure_file_logger(out_dir=DEFAULT_DOWNLOADS_DIR):
     """确保存在一个文件日志处理器，将日志写入 out_dir/logs/ 下的文件。"""
+    out_dir = os.fspath(ensure_directory(out_dir, DEFAULT_DOWNLOADS_DIR))
     log_dir = os.path.join(out_dir, "logs")
     try:
         os.makedirs(log_dir, exist_ok=True)
@@ -52,7 +83,7 @@ def visit_and_click(
     cookies_txt=None,
     timeout=15000,
     screenshot=False,
-    out_dir="downloads",
+    out_dir=DEFAULT_DOWNLOADS_DIR,
     retries=2,
     retry_backoff=1.5,
     headless=True,
@@ -73,6 +104,7 @@ def visit_and_click(
     - headers: dict
     - cookies: list of dicts, each must include at least `name`, `value`, `domain` (Playwright 格式)
     """
+    out_dir = os.fspath(ensure_directory(out_dir, DEFAULT_DOWNLOADS_DIR))
     os.makedirs(out_dir, exist_ok=True)
     # 确保将日志写入文件
     _ensure_file_logger(out_dir)
@@ -571,46 +603,65 @@ def _read_clipboard_text(page=None):
     return None
 
 
-def save_json(obj, filename, out_dir="downloads"):
-    os.makedirs(out_dir, exist_ok=True)
+def save_json(obj, filename, out_dir=DEFAULT_DOWNLOADS_DIR):
+    out_dir = os.fspath(ensure_directory(out_dir, DEFAULT_DOWNLOADS_DIR))
     path = os.path.join(out_dir, filename)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=2)
     return path
 
 
-if __name__ == "__main__":
-    # 从 `config.json` 加载运行时配置（若存在），否则使用内置示例默认值
-    config_path = "config.json"
-    config = {}
-    if os.path.exists(config_path):
-        try:
-            with open(config_path, "r", encoding="utf-8") as cf:
-                config = json.load(cf)
-        except Exception as e:
-            logging.warning("读取配置文件失败: %s", e)
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="读取配置文件并执行 Playwright 页面点击。",
+        epilog=CLICK_CONFIG_HELP,
+        formatter_class=argparse.RawTextHelpFormatter,
+    )
+    parser.add_argument(
+        "--config",
+        default=DEFAULT_CONFIG_FILE,
+        help=f"配置文件路径（默认 {DEFAULT_CONFIG_FILE}）",
+    )
+    parser.add_argument(
+        "--show-config-keys",
+        action="store_true",
+        help="只打印 config.json 支持的字段说明，不执行点击。",
+    )
+    args = parser.parse_args(argv)
 
-    url = config.get("url", "http://www.bilibili.com/video/av1056192038")
-    headers = config.get(
+    if args.show_config_keys:
+        print(CLICK_CONFIG_HELP)
+        return 0
+
+    # 从 `config.json` 加载运行时配置（若存在），否则使用内置示例默认值
+    config = load_project_config(args.config, logger=logging.getLogger(__name__))
+    click_config = get_config_section(config, "click", fallback_to_root=True)
+
+    url = click_config.get("url", "http://www.bilibili.com/video/av1056192038")
+    headers = click_config.get(
         "headers", {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
     )
-    cookies = config.get(
+    cookies = click_config.get(
         "cookies",
         [{"name": "test", "value": "1", "domain": "example.com", "path": "/"}],
     )
-    button_selector = config.get(
+    button_selector = click_config.get(
         "button_selector",
         "/html/body/div[2]/div[2]/div[1]/div[3]/div[1]/div/div[4]/div/span/div",
     )
-    selector_type = config.get("selector_type", "xpath")
-    state_file = config.get("state_path", "state.json")
-    cookies_txt_file = config.get("cookies_txt", "cookies.txt")
-    out_dir = config.get("out_dir", "downloads")
-    headless = config.get("headless", False)
-    screenshot = config.get("screenshot", True)
-    monitor = config.get("monitor", True)
-    save_events = config.get("save_events", True)
-    trace = config.get("trace", False)
+    selector_type = click_config.get("selector_type", "xpath")
+    state_file = resolve_configured_path(
+        click_config, "state_path", DEFAULT_STORAGE_STATE_FILE
+    )
+    cookies_txt_file = resolve_configured_path(
+        click_config, "cookies_txt", DEFAULT_COOKIES_FILE
+    )
+    out_dir = resolve_configured_path(click_config, "out_dir", DEFAULT_DOWNLOADS_DIR)
+    headless = click_config.get("headless", False)
+    screenshot = click_config.get("screenshot", True)
+    monitor = click_config.get("monitor", True)
+    save_events = click_config.get("save_events", True)
+    trace = click_config.get("trace", False)
 
     res = visit_and_click(
         url,
@@ -630,3 +681,8 @@ if __name__ == "__main__":
     logging.info("结果: %s", res)
     save_path = save_json(res, f"playwright_result_{int(time.time())}.json", out_dir)
     logging.info("保存到: %s", save_path)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

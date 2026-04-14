@@ -2,6 +2,9 @@
 
 Exports commonly used helper functions from `data.py`.
 """
+
+__version__ = "0.1.0"
+
 from .data import *
 
 __all__ = [

@@ -9,6 +9,8 @@ from faker import Faker
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
+from audio_data.paths import DEFAULT_DOWNLOADS_DIR, ensure_directory
+
 
 # ========== 伪装与请求工具 ==========
 fake = Faker()
@@ -51,8 +53,15 @@ def random_referer(keyword):
 
 
 def random_delay(min_sec=0.5, max_sec=2.5):
-    t = random.uniform(min_sec, max_sec)
+    min_delay = max(float(min_sec), 0.0)
+    max_delay = max(float(max_sec), 0.0)
+    if max_delay < min_delay:
+        min_delay, max_delay = max_delay, min_delay
+    if max_delay == 0.0:
+        return 0.0
+    t = random.uniform(min_delay, max_delay)
     time.sleep(t)
+    return t
 
 
 def random_ip():
@@ -142,14 +151,21 @@ def build_params(keyword, page=None, page_size=42):
 
 
 def search_bilibili(
-    keyword, page=None, session=None, proxy_list=None, cookies=None, timeout=10
+    keyword,
+    page=None,
+    session=None,
+    proxy_list=None,
+    cookies=None,
+    timeout=10,
+    min_delay_seconds=0.3,
+    max_delay_seconds=1.5,
 ):
     session = session or get_session()
     headers = build_headers(keyword)
     params = build_params(keyword, page=page)
     proxies = pick_proxy(proxy_list)
 
-    random_delay(0.3, 1.5)
+    random_delay(min_delay_seconds, max_delay_seconds)
 
     try:
         logging.info(
@@ -174,11 +190,9 @@ def search_bilibili(
         return {"error": "invalid_json"}
 
 
-def save_result_to_json(result, keyword, out_dir=None):
-    out_dir = out_dir or os.getcwd()
+def save_result_to_json(result, keyword, out_dir=DEFAULT_DOWNLOADS_DIR):
+    out_dir = os.fspath(ensure_directory(out_dir, DEFAULT_DOWNLOADS_DIR))
     try:
-        if not os.path.exists(out_dir):
-            os.makedirs(out_dir, exist_ok=True)
         filename = f"bilibili_search_{keyword}_{int(time.time())}.json"
         path = os.path.join(out_dir, filename)
         with open(path, "w", encoding="utf-8") as f:

@@ -1,17 +1,124 @@
 {
-  "url": "https://www.bilibili.com/video/av1056192038",
-  "state_path": "config/state.json",
-  "cookies_txt": "config/cookies.txt",
-  "cookies": [],
-  "out_dir": "downloads",
-  "headless": false,
-  "screenshot": true,
-  "monitor": true,
-  "save_events": true,
-  "trace": false,
-  "button_selector": "/html/body/div[2]/div[2]/div[1]/div[3]/div[1]/div/div[4]/div/span/div",
-  "selector_type": "xpath",
-  "headers": {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+  "click": {
+    "url": "https://www.bilibili.com/video/av1056192038",
+    "state_path": "config/state.json",
+    "cookies_txt": "config/cookies.txt",
+    "cookies": [],
+    "out_dir": "downloads",
+    "headless": false,
+    "screenshot": true,
+    "monitor": true,
+    "save_events": true,
+    "trace": false,
+    "button_selector": "/html/body/div[2]/div[2]/div[1]/div[3]/div[1]/div/div[4]/div/span/div",
+    "selector_type": "xpath",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+    }
+  },
+  "export_state": {
+    "state_path": "config/state.json",
+    "start_url": "https://www.bilibili.com"
+  },
+  "query": {
+    "labels": [
+      {
+        "label": "御姐",
+        "keywords": ["御姐"]
+      },
+      {
+        "label": "高冷御姐",
+        "keywords": ["高冷御姐"]
+      },
+      {
+        "label": "强势御姐",
+        "keywords": ["强势御姐"]
+      },
+      {
+        "label": "压迫感御姐",
+        "keywords": ["压迫感御姐"]
+      },
+      {
+        "label": "S属性御姐",
+        "keywords": ["S属性御姐"]
+      },
+      {
+        "label": "姐姐",
+        "keywords": ["姐姐"]
+      },
+      {
+        "label": "强势姐姐",
+        "keywords": ["强势姐姐"]
+      },
+      {
+        "label": "女王音",
+        "keywords": ["女王音"]
+      },
+      {
+        "label": "命令系",
+        "keywords": ["命令系"]
+      },
+      {
+        "label": "掌控感",
+        "keywords": ["掌控感"]
+      },
+      {
+        "label": "低音御姐",
+        "keywords": ["低音御姐"]
+      }
+    ],
+    "pages": 3,
+    "search_delay_min_seconds": 0.3,
+    "search_delay_max_seconds": 1.5,
+    "extract_delay_seconds": 0.0,
+    "allow_network_concurrency": false
+  },
+  "rate_control": {
+    "limit_rate": "1M",
+    "sleep_interval": 3.0,
+    "max_sleep_interval": 6.0
+  },
+  "pipeline": {
+    "output": "downloads",
+    "download": true,
+    "yt_dlp_cmd": "yt-dlp",
+    "batch_size": 10,
+    "extract_workers": 5,
+    "download_workers": 4,
+    "mode": "separate",
+    "cookies_file": "config/cookies.txt",
+    "use_add_header_fallback": false,
+    "require_cookies_for_video": true,
+    "require_cookies_for_audio": true,
+    "record_dir": "state",
+    "extra_args": []
+  },
+  "download": {
+    "urls": "state/bilibili_urls.txt",
+    "output": "downloads",
+    "mode": "separate",
+    "cookies": "config/cookies.txt",
+    "yt_dlp_cmd": "yt-dlp",
+    "use_add_header": false,
+    "extra_args": [],
+    "require_cookies_video": true,
+    "require_cookies_audio": true,
+    "record_dir": "state"
+  },
+  "extract": {
+    "pages": 10,
+    "output": "state/extracted_10pages.json",
+    "download": false
+  },
+  "modelscope_upload": {
+    "repo_id": "user/my-test-data",
+    "local_path": "downloads",
+    "path_in_repo": "raw",
+    "repo_type": "dataset",
+    "token": "",
+    "commit_message": "upload dataset folder to repo",
+    "include": [],
+    "exclude": [],
+    "max_workers": 8
   }
 }

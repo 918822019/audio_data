@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audio-data"
+version = "0.1.0"
+dynamic = ["dependencies"]
+description = "Bilibili audio extraction and Playwright helper toolkit"
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [{ name = "918822019" }]
+license = { text = "Proprietary" }
+keywords = ["bilibili", "playwright", "yt-dlp", "audio"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: OS Independent",
+    "Topic :: Multimedia :: Sound/Audio",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[project.scripts]
+audio-data = "audio_data.cli:main"
+audio-data-pipeline = "audio_data.pipeline:main"
+audio-data-download = "audio_data.downloader:main"
+audio-data-extract = "audio_data.extract_snapshot:main"
+audio-data-click = "playwright_click:main"
+audio-data-export-state = "export_storage_state:main"
+audio-data-upload-modelscope = "audio_data.modelscope_upload:main"
+
+[tool.setuptools]
+py-modules = ["playwright_click", "export_storage_state", "upload_modelscope"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+include = ["audio_data*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

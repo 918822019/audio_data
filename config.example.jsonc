@@ -1,0 +1,236 @@
+{
+  // 这是带注释的参考模板，只用来看字段说明。
+  // 真正运行时请复制 config.example.json 到 config.json，或者手动去掉这些注释后再使用。
+
+  // click: Playwright 页面点击命令使用的配置。
+  "click": {
+    // 目标页面 URL。
+    "url": "https://www.bilibili.com/video/av1056192038",
+
+    // Playwright storage state 文件路径。
+    "state_path": "config/state.json",
+
+    // Netscape cookies 文件路径。
+    "cookies_txt": "config/cookies.txt",
+
+    // 额外 cookies，保持 Playwright 所需格式；通常可留空数组。
+    "cookies": [],
+
+    // 输出目录，截图、日志、事件和结果 JSON 会写到这里。
+    "out_dir": "downloads",
+
+    // 是否无头运行浏览器。
+    "headless": false,
+
+    // 是否保存截图。
+    "screenshot": true,
+
+    // 是否记录页面事件。
+    "monitor": true,
+
+    // 是否将事件落盘为 JSON。
+    "save_events": true,
+
+    // 是否导出 Playwright trace。
+    "trace": false,
+
+    // 要点击的目标元素选择器。
+    "button_selector": "/html/body/div[2]/div[2]/div[1]/div[3]/div[1]/div/div[4]/div/span/div",
+
+    // button_selector 的类型，支持 css 或 xpath。
+    "selector_type": "xpath",
+
+    // 额外请求头。
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+    }
+  },
+
+  // export_state: 登录后导出 storage state 的配置。
+  "export_state": {
+    // 导出的 storage state 文件路径。
+    "state_path": "config/state.json",
+
+    // 打开浏览器后首先访问的页面。
+    "start_url": "https://www.bilibili.com"
+  },
+
+  // query: pipeline 和 extract 共用的查询配置。
+  "query": {
+    // label 列表。
+    // 推荐一条搜索词对应一个 label，这样输出目录和结果结构最直观。
+    // 如需手动归类，也兼容一个 label 下放多个关键词。
+    "labels": [
+      {
+        // 这一组数据最终会落到 downloads/御姐 和 state/御姐。
+        "label": "御姐",
+
+        // 推荐只放一个关键词，并与 label 保持一致。
+        "keywords": ["御姐"]
+      },
+      {
+        "label": "高冷御姐",
+        "keywords": ["高冷御姐"]
+      },
+      {
+        "label": "温柔",
+        "keywords": ["温柔"]
+      },
+      {
+        "label": "哄睡",
+        "keywords": ["哄睡"]
+      }
+    ],
+
+    // 默认搜索页数。extract 或 pipeline 如有单独 pages，会覆盖这里。
+    "pages": 3,
+
+    // 每次搜索请求前的最小等待秒数。
+    // 数值越大，请求越慢，但越稳。
+    "search_delay_min_seconds": 0.3,
+
+    // 每次搜索请求前的最大等待秒数。
+    // 会和上面的最小值组成一个随机等待区间，例如 0.3 到 1.5 秒。
+    "search_delay_max_seconds": 1.5,
+
+    // 顺序提取媒体信息时，每条之间的等待秒数。
+    // 只有在 allow_network_concurrency=false 时，这个参数才会明显生效。
+    "extract_delay_seconds": 0.0,
+
+    // 是否允许并发网络请求；默认建议 false，降低风控风险。
+    "allow_network_concurrency": false
+  },
+
+  // rate_control: pipeline / extract / download 共用的下载节流配置。
+  "rate_control": {
+    // yt-dlp 限速值。
+    // 常用写法：500K、800K、1M、2M。
+    "limit_rate": "1M",
+
+    // yt-dlp 开始下载前的固定等待秒数。
+    // 会在每次下载前等待至少这么久。
+    "sleep_interval": 3.0,
+
+    // yt-dlp 开始下载前的最大随机等待秒数。
+    // 会和上面的 sleep_interval 一起形成随机等待区间。
+    "max_sleep_interval": 6.0
+  },
+
+  // pipeline: 搜索 -> 提取 -> 下载 的完整流程配置。
+  "pipeline": {
+    // 下载输出目录。
+    "output": "downloads",
+
+    // 是否执行下载；false 时只做搜索和提取。
+    "download": true,
+
+    // yt-dlp 可执行文件名或绝对路径。
+    "yt_dlp_cmd": "yt-dlp",
+
+    // 每批处理的页面数。
+    "batch_size": 10,
+
+    // 并发提取线程数。
+    "extract_workers": 5,
+
+    // 并发下载线程数。
+    "download_workers": 4,
+
+    // 下载模式：separate / audio / video。
+    "mode": "separate",
+
+    // cookies 文件路径。
+    "cookies_file": "config/cookies.txt",
+
+    // 当 cookies 不是 Netscape 格式时，是否使用 --add-header 回退。
+    "use_add_header_fallback": false,
+
+    // 视频下载是否强制要求 cookies。
+    "require_cookies_for_video": true,
+
+    // 音频下载是否强制要求 cookies。
+    "require_cookies_for_audio": true,
+
+    // 下载记录目录。
+    "record_dir": "state",
+
+    // 额外传给 yt-dlp 的参数列表。
+    // 若这里手工写了 --limit-rate，会覆盖 rate_control 段的默认值。
+    "extra_args": []
+  },
+
+  // download: 仅下载已收集 URL 列表。
+  "download": {
+    // URL 列表文件路径，每行一个链接。
+    "urls": "state/bilibili_urls.txt",
+
+    // 下载输出目录。
+    "output": "downloads",
+
+    // 下载模式：separate / audio / video。
+    "mode": "separate",
+
+    // cookies 文件路径或 Cookie header 字符串。
+    "cookies": "config/cookies.txt",
+
+    // yt-dlp 可执行文件名或绝对路径。
+    "yt_dlp_cmd": "yt-dlp",
+
+    // 是否使用 --add-header 发送 Cookie header。
+    "use_add_header": false,
+
+    // 额外传给 yt-dlp 的参数列表。
+    "extra_args": [],
+
+    // 视频下载是否强制要求 cookies。
+    "require_cookies_video": true,
+
+    // 音频下载是否强制要求 cookies。
+    "require_cookies_audio": true,
+
+    // 下载记录目录。
+    "record_dir": "state"
+  },
+
+  // extract: 仅提取搜索结果和媒体信息快照。
+  "extract": {
+    // 如果 extract 想比 pipeline 多搜几页，可以单独覆盖 pages。
+    "pages": 10,
+
+    // 输出 JSON 快照路径。
+    "output": "state/extracted_10pages.json",
+
+    // 是否在提取后同时执行下载。
+    "download": false
+  },
+
+  // modelscope_upload: 上传本地文件或目录到 ModelScope。
+  "modelscope_upload": {
+    // 目标仓库，格式 owner_name/repo_name。
+    "repo_id": "user/my-test-data",
+
+    // 本地文件或目录路径。
+    "local_path": "downloads",
+
+    // 上传到仓库中的目标路径，可为空。
+    "path_in_repo": "raw",
+
+    // 仓库类型：dataset 或 model。
+    "repo_type": "dataset",
+
+    // Access Token，可为空；为空时会尝试读取环境变量 MODELSCOPE_API_TOKEN。
+    "token": "",
+
+    // 本次提交信息。
+    "commit_message": "upload dataset folder to repo",
+
+    // 目录上传白名单（glob），可选。
+    "include": [],
+
+    // 目录上传黑名单（glob），可选。
+    "exclude": [],
+
+    // 目录上传并发数。
+    "max_workers": 8
+  }
+}
